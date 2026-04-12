@@ -1,74 +1,59 @@
-
-import java.util.LinkedList;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.ArrayDeque;
 import java.util.Queue;
-import java.util.Scanner;
 
 public class Solution {
-	static class Pos{
-		int row;
-		int col;
-		
-		Pos(int row, int col) {
-			this.row = row;
-			this.col = col;
+	public static char[][] map;
+	public static boolean[][] visited;
+	public static int[] dx = {1, -1, 0, 0};
+	public static int[] dy = {0, 0, 1, -1};
+	public static void main(String[] args) throws NumberFormatException, IOException {
+		BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+		for(int tc = 1; tc <= 10; tc++) {
+			int T = Integer.parseInt(br.readLine());
+			map = new char[16][16];
+			visited = new boolean[16][16];
+			int startR = 0;
+			int startC = 0;
+			for(int i = 0; i < 16; i++) {
+				String str = br.readLine();
+				map[i] = str.toCharArray();
+				for(int j = 0; j < 16; j++) {
+					if(map[i][j] == '1') {
+						visited[i][j] = true;
+					}
+					if(map[i][j] == '2') {
+						startR = i;
+						startC = j;
+					}
+				}
+			}
+			
+			System.out.println("#" + tc + " " + bfs(startR, startC));
+			
 		}
 	}
-	public static int bfs(int row, int col, char[][] arr, boolean[][] visited) {
-		int result = 0;
-		Queue<Pos> queue = new LinkedList<>();
-		queue.add(new Pos(row, col));
-		int[] dr = {1, -1, 0, 0};
-		int[] dc = {0, 0, -1, 1};
-		while(!(queue.isEmpty())){
-			Pos p = queue.poll();
-			visited[p.row][p.col] = true;
+	private static int bfs(int row, int col) {
+		Queue<int[]> q = new ArrayDeque<>();
+		q.add(new int[] {row, col});
+		visited[row][col] = true;
+		while(!q.isEmpty()) {
+			int[] cur = q.poll();
+			int curR = cur[0];
+			int curC = cur[1];
 			for(int i = 0; i < 4; i++) {
-				int curR = p.row + dr[i];
-				int curC = p.col + dc[i];
-				if(curR < 0 || curC < 0 || curR >= 16 || curC >= 16 || visited[curR][curC]) {
-					continue;
-				}
-				if(arr[curR][curC] == '3') {
-					return 1;
-				}
-				queue.add(new Pos(curR, curC));
+				int nr = curR + dx[i];
+				int nc = curC + dy[i];
+				if(map[nr][nc] == '3') return 1;
+				if(nr < 0 || nr >= 16 || nc < 0 || nc >= 16 || visited[nr][nc]) continue;
+				visited[nr][nc] = true;
+				q.add(new int[] {nr, nc});
 			}
 		}
 		return 0;
 	}
 	
-	
-	public static void main(String[] args) {
-		
-		Scanner sc = new Scanner(System.in);
-		int T = 10;
-		for(int test_case = 1; test_case <= T; test_case++) {
-			int N = sc.nextInt();
-			char[][] arr = new char[16][16];
-			boolean[][] visited = new boolean[16][16];
-			int result = 0;
-			int start = 0;
-			int end = 0;
-			for(int i = 0; i < 16; i++) {
-				String str = sc.next();
-				arr[i] = str.toCharArray();
-			}
-			for(int i = 0; i < 16; i++) {
-				for(int j = 0; j < 16; j++) {
-					if(arr[i][j] == '1') {
-						visited[i][j] = true;
-					}
-					if(arr[i][j] == '2') {
-						start = i;
-						end = j;
-					}
-				}
-			}
-			result = bfs(start, end, arr, visited);
-			System.out.println("#" + test_case + " " + result);
-			
-		}
-
-	}
 
 }

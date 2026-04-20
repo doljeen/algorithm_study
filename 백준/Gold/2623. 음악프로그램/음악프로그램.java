@@ -1,4 +1,3 @@
-
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -9,63 +8,60 @@ import java.util.Queue;
 import java.util.StringTokenizer;
 
 public class Main {
-	public static void main(String[] args) throws IOException {
+	public static void main(String[] args) throws NumberFormatException, IOException {
 		BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
 		StringTokenizer st = new StringTokenizer(br.readLine());
 		int N = Integer.parseInt(st.nextToken());
 		int M = Integer.parseInt(st.nextToken());
+		int[] indegree = new int[N];
 		List<Integer>[] list = new ArrayList[N];
-		StringBuilder sb = new StringBuilder();
 		for(int i = 0; i < N; i++) {
 			list[i] = new ArrayList<>();
 		}
-		Queue<Integer> queue = new ArrayDeque<>();
-		int[] arr = new int[N];
 		
 		for(int i = 0; i < M; i++) {
 			st = new StringTokenizer(br.readLine());
-			int K = Integer.parseInt(st.nextToken());
-			
+			int cnt = Integer.parseInt(st.nextToken());
 			int prev = -1;
-			for(int j = 0; j < K; j++) {
-				int tmp = Integer.parseInt(st.nextToken())-1;
-				if (j != 0) {
-					arr[tmp]++;
-					list[prev].add(tmp);
+			for(int j = 0; j < cnt; j++) {
+				int b = Integer.parseInt(st.nextToken())-1;
+				if(j != 0) {
+					indegree[b]++;
+					list[prev].add(b);					
 				}
-				prev = tmp;
+				prev = b;
 			}
+		}
+		Queue<Integer> q = new ArrayDeque<>();
+		for(int i = 0; i < N; i++) {
+			if(indegree[i] == 0)
+				q.add(i);
 		}
 		
-		for(int i = 0; i < N; i++) {
-			if(arr[i] == 0) {
-				queue.add(i);
-			}
-		}
 		boolean[] visited = new boolean[N];
-		while(!queue.isEmpty()) {
-			int current = queue.poll();
-			sb.append(current+1).append("\n");
-			visited[current] = true;
-			for(int next : list[current]) {
-				arr[next]--;
-				if(arr[next] == 0) {
-					queue.add(next);
-				}
+		StringBuilder sb = new StringBuilder();
+		while(!q.isEmpty()) {
+			int cur = q.poll();
+			visited[cur] = true;
+			sb.append((cur+1) + "\n");
+			for(int next : list[cur]) {
+				indegree[next]--;
+				if(indegree[next]== 0)
+					q.add(next);
 			}
 		}
-		int isok = 0;
+		boolean state = false;
 		for(int i = 0; i < N; i++) {
 			if(!visited[i]) {
-				isok++;
+				state = true;
 			}
 		}
-		if(isok > 0) {
+		if(state) {
 			System.out.println(0);
-		}
-		else {
+		} else {
 			System.out.println(sb);
 		}
+		
 	}
-
 }
+
